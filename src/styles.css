@@ -121,44 +121,44 @@ body {
 .sku-row td { background: #fff7e6; color: #9a6700; }
 .sku-row td.label { background: #fdf1d6; }
 .head-row th { background: #e8eef7; color: #1e3a66; font-weight: 700; }
-.units-row td.total { background: #eef6ef; }
+.sub-row td { background: #eef6ef; font-weight: 700; }
 
-.po-block {
-  border: 1px solid #dbe2ea;
-  border-radius: 6px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-.po-bar {
-  background: #eef3fb;
-  color: #1e3a66;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  border-bottom: 1px solid #dbe2ea;
-}
-.po-num { color: #2563eb; font-weight: 700; }
-.po-block .grid tr > :first-child { border-left: none; }
-.po-block .grid tr > :last-child { border-right: none; }
-.po-block .grid tr:first-child > * { border-top: none; }
-.po-block .grid tr:last-child > * { border-bottom: none; }
-.garment-total {
-  text-align: right;
-  font-weight: 700;
-  color: #1e3a66;
-  margin-top: 10px;
-}
+/* ---------- Print ----------
+   Printable width: A4 landscape (297mm) minus 2 x 10mm margins = 277mm ≈ 1047px @96dpi.
+   The compact rules are applied both under @media print and under body.printing.
+   body.printing is set by src/printFit.js on "beforeprint" so the layout can be
+   measured at print width before scaling wide garment blocks to fit. */
+@page { size: A4 landscape; margin: 10mm; }
 
 @media print {
-  @page { margin: 12mm; }
   body { background: #fff; }
-  .no-print { display: none !important; }
-  .topbar { padding: 0 0 8px; border-bottom: 2px solid #1e3a66; }
-  .content { padding: 12px 0 0; max-width: none; }
-  .status { border: none; padding: 0; margin-bottom: 12px; }
+  .no-print, .upload, .status, .btn { display: none !important; }
+  .topbar { padding: 0 0 6px; border-bottom: 2px solid #1e3a66; }
+  .content { width: 1047px; max-width: none; padding: 8px 0 0; margin: 0; }
   .table-wrap { overflow: visible; }
-  .po-block { break-inside: avoid; }
-  .option-desc { break-after: avoid; }
-  .style-bar { break-after: avoid; }
+  .grid { font-size: 9px; }
+  .grid td, .grid th { padding: 2px 4px; white-space: nowrap; }
+  .grid .label { min-width: 0; }
+  .option { padding: 8px 10px 10px; break-inside: avoid; page-break-inside: avoid; }
+  .grid tr { break-inside: avoid; page-break-inside: avoid; }
+  .table-wrap { break-before: avoid; page-break-before: avoid; }
+  .option-title { font-size: 12px; }
+  .option-desc { font-size: 10px; margin-bottom: 4px; break-after: avoid; page-break-after: avoid; }
+  .style-bar { padding: 6px 12px; break-after: avoid; page-break-after: avoid; }
+  .style-name { font-size: 13px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+body.printing { background: #fff; }
+body.printing .no-print, body.printing .upload, body.printing .status { display: none !important; }
+body.printing .topbar { padding: 0 0 6px; border-bottom: 2px solid #1e3a66; }
+body.printing .content { width: 1047px; max-width: none; padding: 8px 0 0; margin: 0; }
+body.printing .table-wrap { overflow: visible; }
+body.printing .grid { font-size: 9px; }
+body.printing .grid td, body.printing .grid th { padding: 2px 4px; white-space: nowrap; }
+body.printing .grid .label { min-width: 0; }
+body.printing .option { padding: 8px 10px 10px; }
+body.printing .option-title { font-size: 12px; }
+body.printing .option-desc { font-size: 10px; margin-bottom: 4px; }
+body.printing .style-bar { padding: 6px 12px; }
+body.printing .style-name { font-size: 13px; }

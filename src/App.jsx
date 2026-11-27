@@ -10,42 +10,41 @@ function OptionBlock({ o }) {
         <strong>{o.garment}</strong> · Option ID: <span className="opt-id">{o.optionId}</span>
       </div>
       {o.description && <div className="option-desc">{o.description}</div>}
-      {o.poBlocks.map((b, i) => (
-        <div key={i} className="po-block">
-          <div className="po-bar">
-            PO Number: <span className="po-num">{b.po}</span>
-          </div>
-          <div className="table-wrap">
-            <table className="grid">
-              <tbody>
-                <tr className="sku-row">
-                  <td className="label">SKU</td>
-                  {b.skus.map((sku, j) => (
-                    <td key={j}>{sku}</td>
-                  ))}
-                  <td></td>
-                </tr>
-                <tr className="head-row">
-                  <th className="label">Size</th>
-                  {b.sizes.map((s, j) => (
-                    <th key={j}>{s}</th>
-                  ))}
-                  <th>Total</th>
-                </tr>
-                <tr className="units-row">
-                  <td className="label">Units</td>
-                  {b.units.map((v, j) => (
-                    <td key={j} className="num">{fmt(v)}</td>
-                  ))}
-                  <td className="num total">{fmt(b.total)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ))}
-      <div className="garment-total">
-        {o.garment} total: {fmt(o.grandTotal)} units
+      <div className="table-wrap">
+        <table className="grid">
+          <tbody>
+            <tr className="sku-row">
+              <td className="label">SKU</td>
+              {o.skus.map((sku, i) => (
+                <td key={i}>{sku}</td>
+              ))}
+              <td></td>
+            </tr>
+            <tr className="head-row">
+              <th className="label">PO Number</th>
+              {o.sizes.map((s, i) => (
+                <th key={i}>{s}</th>
+              ))}
+              <th>Total</th>
+            </tr>
+            {o.poRows.map((r, i) => (
+              <tr key={i}>
+                <td className="label">{r.po}</td>
+                {r.cells.map((v, j) => (
+                  <td key={j} className="num">{fmt(v)}</td>
+                ))}
+                <td className="num total">{fmt(r.total)}</td>
+              </tr>
+            ))}
+            <tr className="sub-row">
+              <td className="label">Subtotal</td>
+              {o.subtotal.map((v, j) => (
+                <td key={j} className="num">{fmt(v)}</td>
+              ))}
+              <td className="num total">{fmt(o.grandTotal)}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   );
