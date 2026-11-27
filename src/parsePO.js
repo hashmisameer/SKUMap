@@ -88,38 +88,39 @@ export function buildReport(rows) {
       options.set(optionId, {
         optionId,
         description: desc,
-        sizes: [],
-        skuBySize: {},
-        poRows: new Map(), // po -> { size: units }
+        pos: new Map(), // po -> { sizes: [], skuBySize: {}, unitsBySize: {} }
       });
     }
     const g = options.get(optionId);
     if (!g.description && desc) g.description = desc;
-    if (!g.sizes.includes(size)) g.sizes.push(size);
-    if (!g.skuBySize[size] && sku) g.skuBySize[size] = sku;
-    if (!g.poRows.has(po)) g.poRows.set(po, {});
-    const pr = g.poRows.get(po);
-    pr[size] = (pr[size] || 0) + units;
+    if (!g.pos.has(po)) g.pos.set(po, { sizes: [], skuBySize: {}, unitsBySize: {} });
+    const p = g.pos.get(po);
+    if (!p.sizes.includes(size)) p.sizes.push(size);
+    if (!p.skuBySize[size] && sku) p.skuBySize[size] = sku;
+    p.unitsBySize[size] = (p.unitsBySize[size] || 0) + units;
     totalUnits += units;
   }
 
   const report = [...styles.entries()].map(([style, options]) => ({
     style,
     options: [...options.values()].map((g) => {
-      const poRows = [...g.poRows.entries()].map(([po, bySize]) => {
-        const cells = g.sizes.map((s) => bySize[s] || 0);
-        return { po, cells, total: cells.reduce((a, b) => a + b, 0) };
+      // Each PO block uses its own sizes, SKUs and units.
+      const poBlocks = [...g.pos.entries()].map(([po, p]) => {
+        const units = p.sizes.map((s) => p.unitsBySize[s] || 0);
+        return {
+          po,
+          sizes: p.sizes,
+          skus: p.sizes.map((s) => p.skuBySize[s] || ''),
+          units,
+          total: units.reduce((a, b) => a + b, 0),
+        };
       });
-      const subtotal = g.sizes.map((_, i) => poRows.reduce((a, r) => a + r.cells[i], 0));
       return {
         optionId: g.optionId,
         description: g.description,
         garment: garmentType(g.description),
-        sizes: g.sizes,
-        skus: g.sizes.map((s) => g.skuBySize[s] || ''),
-        poRows,
-        subtotal,
-        grandTotal: subtotal.reduce((a, b) => a + b, 0),
+        poBlocks,
+        grandTotal: poBlocks.reduce((a, b) => a + b.total, 0),
       };
     }),
   }));
@@ -136,14 +137,18 @@ export function exportReportXlsx(report, fileName) {
   for (const s of report.styles) {
     aoa.push([`${s.style}  (STYLE)`]);
     for (const o of s.options) {
-      maxCols = Math.max(maxCols, o.sizes.length + 2);
       aoa.push([]);
       aoa.push([`${o.garment} · Option ID: ${o.optionId}`]);
       aoa.push([o.description]);
-      aoa.push(['SKU', ...o.skus]);
-      aoa.push(['PO Number', ...o.sizes, 'Total']);
-      for (const r of o.poRows) aoa.push([r.po, ...r.cells, r.total]);
-      aoa.push(['Subtotal', ...o.subtotal, o.grandTotal]);
+      for (const b of o.poBlocks) {
+        maxCols = Math.max(maxCols, b.sizes.length + 2);
+        aoa.push([`PO Number: ${b.po}`]);
+        aoa.push(['SKU', ...b.skus, '']);
+        aoa.push(['Size', ...b.sizes, 'Total']);
+        aoa.push(['Units', ...b.units, b.total]);
+        aoa.push([]);
+      }
+      aoa.push([`${o.garment} total: ${o.grandTotal} units`]);
     }
     aoa.push([]);
     aoa.push([]);

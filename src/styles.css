@@ -121,7 +121,33 @@ body {
 .sku-row td { background: #fff7e6; color: #9a6700; }
 .sku-row td.label { background: #fdf1d6; }
 .head-row th { background: #e8eef7; color: #1e3a66; font-weight: 700; }
-.sub-row td { background: #eef6ef; font-weight: 700; }
+.units-row td.total { background: #eef6ef; }
+
+.po-block {
+  border: 1px solid #dbe2ea;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.po-bar {
+  background: #eef3fb;
+  color: #1e3a66;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid #dbe2ea;
+}
+.po-num { color: #2563eb; font-weight: 700; }
+.po-block .grid tr > :first-child { border-left: none; }
+.po-block .grid tr > :last-child { border-right: none; }
+.po-block .grid tr:first-child > * { border-top: none; }
+.po-block .grid tr:last-child > * { border-bottom: none; }
+.garment-total {
+  text-align: right;
+  font-weight: 700;
+  color: #1e3a66;
+  margin-top: 10px;
+}
 
 @media print {
   @page { margin: 12mm; }
@@ -131,7 +157,8 @@ body {
   .content { padding: 12px 0 0; max-width: none; }
   .status { border: none; padding: 0; margin-bottom: 12px; }
   .table-wrap { overflow: visible; }
-  .option { break-inside: avoid; }
+  .po-block { break-inside: avoid; }
+  .option-desc { break-after: avoid; }
   .style-bar { break-after: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
