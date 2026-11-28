@@ -43,8 +43,21 @@ export async function readFileRows(file) {
   return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: false });
 }
 
-/** Build the grouped report structure from raw rows. */
-export function buildReport(rows) {
+export const ALL_COUNTRIES = 'All';
+
+/** Distinct, non-blank Country of Manufacture values in the data rows, sorted alphabetically. */
+export function getCountries(rows) {
+  const { headerIdx, c } = locateColumns(rows);
+  if (c.country < 0) return [];
+  const set = new Set();
+  for (const row of rows.slice(headerIdx + 1)) {
+    const v = cellText(row[c.country]);
+    if (v) set.add(v);
+  }
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+function locateColumns(rows) {
   const headerIdx = rows.findIndex((r) => {
     const cells = r.map(norm);
     return cells.includes('option id') && cells.includes('sku');
@@ -64,8 +77,16 @@ export function buildReport(rows) {
     ukSize: col('uk standard size'),
     units: col('units'),
     po: col('po number'),
+    country: col('country of manufacture'),
   };
+  return { headerIdx, c };
+}
+
+/** Build the grouped report structure from raw rows, optionally limited to one Country of Manufacture. */
+export function buildReport(rows, country = ALL_COUNTRIES) {
+  const { headerIdx, c } = locateColumns(rows);
   const get = (row, i) => (i >= 0 ? row[i] : '');
+  const filterByCountry = country !== ALL_COUNTRIES && c.country >= 0;
 
   const styles = new Map(); // style -> Map(optionId -> group)
   let totalUnits = 0;
@@ -74,6 +95,7 @@ export function buildReport(rows) {
     const optionId = cellText(get(row, c.option));
     const sku = cellText(get(row, c.sku));
     if (!optionId && !sku) continue; // skip empty / footer rows
+    if (filterByCountry && cellText(get(row, c.country)) !== country) continue;
 
     const style = cellText(get(row, c.style)) || '(No style)';
     let size = cellText(get(row, c.brandSize));

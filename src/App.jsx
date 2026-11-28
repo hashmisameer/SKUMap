@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { readFileRows, buildReport, exportReportXlsx } from './parsePO.js';
+import { useMemo, useRef, useState } from 'react';
+import { readFileRows, buildReport, getCountries, exportReportXlsx, ALL_COUNTRIES } from './parsePO.js';
 
 const fmt = (n) => n.toLocaleString('en-GB');
 
@@ -51,16 +51,20 @@ function OptionBlock({ o }) {
 }
 
 export default function App() {
-  const [report, setReport] = useState(null);
+  const [rows, setRows] = useState(null);
+  const [countries, setCountries] = useState([]);
+  const [country, setCountry] = useState(ALL_COUNTRIES);
   const [fileName, setFileName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
 
+  const report = useMemo(() => (rows ? buildReport(rows, country) : null), [rows, country]);
+
   async function handleFile(file) {
     if (!file) return;
     setError('');
-    setReport(null);
+    setRows(null);
     setFileName(file.name);
     if (!/\.(csv|xlsx)$/i.test(file.name)) {
       setError('Please upload a .csv or .xlsx file.');
@@ -68,10 +72,14 @@ export default function App() {
     }
     setLoading(true);
     try {
-      const rows = await readFileRows(file);
-      const r = buildReport(rows);
-      if (!r.styles.length) throw new Error('No data rows found below the header row.');
-      setReport(r);
+      const parsed = await readFileRows(file);
+      const full = buildReport(parsed); // validates header + data before showing anything
+      if (!full.styles.length) throw new Error('No data rows found below the header row.');
+      const list = getCountries(parsed);
+      const india = list.find((c) => c.toLowerCase() === 'india');
+      setCountries(list);
+      setCountry(india || ALL_COUNTRIES);
+      setRows(parsed);
     } catch (e) {
       setError(e.message || String(e));
     } finally {
@@ -129,6 +137,17 @@ export default function App() {
                 <span className="meta">{fmt(report.totalUnits)} units</span>
               </div>
               <div className="status-actions no-print">
+                <label className="country-filter">
+                  Country of Manufacture
+                  <select value={country} onChange={(e) => setCountry(e.target.value)}>
+                    <option value={ALL_COUNTRIES}>All</option>
+                    {countries.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <button className="btn primary" onClick={() => exportReportXlsx(report, fileName)}>
                   Download Excel
                 </button>
@@ -137,6 +156,8 @@ export default function App() {
                 </button>
               </div>
             </div>
+
+            {!report.styles.length && <div className="error">No rows match this Country of Manufacture.</div>}
 
             {report.styles.map((s) => (
               <section key={s.style} className="style-section">
